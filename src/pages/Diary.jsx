@@ -1,0 +1,58 @@
+import { useState } from "react";
+import "../styles/App.css";
+
+function Diary() {
+  const [date, setDate] = useState("");
+  const [entry, setEntry] = useState("");
+
+  const saveEntry = () => {
+    if (!date || !entry) {
+      alert("Please select a date and write something.");
+      return;
+    }
+    localStorage.setItem(date, entry);
+    alert("Entry saved successfully!");
+  };
+
+  const viewEntry = () => {
+    const saved = localStorage.getItem(date);
+    setEntry(saved || "");
+  };
+
+  const logout = () => {
+    localStorage.removeItem("loggedIn");
+    window.location.href = "/";
+  };
+
+  return (
+  <div className="workspace">
+    <div className="editor-section">
+      <h1>Today’s Thoughts</h1>
+<p className="editor-subtitle">
+  Write freely. This space is only yours.
+</p>
+
+      <input
+        className="editor-date"
+        type="date"
+        value={date}
+        onChange={(e) => setDate(e.target.value)}
+      />
+
+      <textarea
+        className="editor-text"
+        placeholder="Start writing… let your thoughts flow."
+        value={entry}
+        onChange={(e) => setEntry(e.target.value)}
+      />
+
+      <div className="editor-actions">
+        <button className="fab save" onClick={saveEntry}>💾</button>
+        <button className="fab view" onClick={viewEntry}>📖</button>
+        <button className="fab logout" onClick={logout}>🚪</button>
+      </div>
+    </div>
+  </div>
+);
+}
+export default Diary;
