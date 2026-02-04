@@ -1,53 +1,73 @@
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
-import "../styles/Auth.css";
+// src/pages/Login.jsx
+import React from 'react';
+import { useNavigate } from 'react-router-dom';
+import { signInWithPopup } from 'firebase/auth'; 
+import { auth, googleProvider } from '../firebase'; // Import from your config
+import '../styles/Auth.css';
 
-function Login() {
-  const [username, setUsername] = useState("");
-  const [password, setPassword] = useState("");
+const Login = () => {
   const navigate = useNavigate();
 
-  const handleLogin = () => {
-    if (!username || !password) {
-      alert("Please fill all fields");
-      return;
+  const handleGoogleLogin = async () => {
+    try {
+      // This opens the Google Login Pop-up
+      const result = await signInWithPopup(auth, googleProvider);
+      const user = result.user;
+      
+      console.log("Logged in as:", user.displayName);
+      
+      // Save the token so the app knows you are logged in
+      localStorage.setItem('userToken', user.accessToken);
+      
+      navigate('/'); // Go to Dashboard
+    } catch (error) {
+      console.error("Login Failed:", error.message);
+      alert("Login failed: " + error.message);
     }
-    localStorage.setItem("loggedIn", "true");
-    navigate("/diary");
   };
 
   return (
-    <div className="auth-bg">
+    <div className="auth-container">
       <div className="auth-card">
-        <h1 className="auth-title">📝 Dear Thoughts</h1>
-        <p className="auth-subtitle">
-          A private space to write, reflect, and breathe.
-        </p>
+        <div className="auth-header">
+          <div className="brand-logo">
+            <span style={{fontSize: '2rem'}}>🐵</span>
+            <h1>Dear Thoughts</h1>
+          </div>
+          <h2>Welcome Back!</h2>
+          <p>Sign in to access your memories.</p>
+        </div>
 
-        <input
-          type="text"
-          placeholder="Username"
-          value={username}
-          onChange={(e) => setUsername(e.target.value)}
-        />
-
-        <input
-          type="password"
-          placeholder="Password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-        />
-
-        <button className="auth-btn" onClick={handleLogin}>
-          Login
+        {/* --- THE GOOGLE BUTTON --- */}
+        <button 
+          onClick={handleGoogleLogin} 
+          className="auth-btn" 
+          style={{ 
+            backgroundColor: 'white', 
+            color: '#333',
+            border: '1px solid #ccc',
+            marginTop: '20px',
+            display: 'flex', 
+            justifyContent: 'center', 
+            alignItems: 'center', 
+            gap: '10px',
+            cursor: 'pointer'
+          }}
+        >
+          <img 
+            src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" 
+            alt="Google" 
+            style={{ width: '20px', height: '20px' }} 
+          />
+          Sign in with Google
         </button>
 
-        <p className="auth-link" onClick={() => navigate("/signup")}>
-          Create new account →
+        <p style={{marginTop:'20px', fontSize:'0.8rem', color: '#666'}}>
+          (Password login is disabled for this demo)
         </p>
       </div>
     </div>
   );
-}
+};
 
 export default Login;
