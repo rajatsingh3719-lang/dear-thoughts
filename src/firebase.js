@@ -6,14 +6,14 @@ import { getFirestore } from "firebase/firestore";
 // --- PASTE YOUR CONFIG FROM FIREBASE CONSOLE HERE ---
 // For Firebase JS SDK v7.20.0 and later, measurementId is optional
 const firebaseConfig = {
-  apiKey: "AIzaSyBVKdrdYsRyVjbqgCreAZbt_4fJO_2Zf_Y",
-  authDomain: "dear-thoughts-app.firebaseapp.com",
-  projectId: "dear-thoughts-app",
-  storageBucket: "dear-thoughts-app.firebasestorage.app",
-  messagingSenderId: "737699285871",
-  appId: "1:737699285871:web:609a2d2a424701c171369a",
-  measurementId: "G-F4ERY4Y0CN"
+  apiKey: process.env.REACT_APP_FIREBASE_API_KEY,
+  authDomain: process.env.REACT_APP_FIREBASE_AUTH_DOMAIN,
+  projectId: process.env.REACT_APP_FIREBASE_PROJECT_ID,
+  storageBucket: process.env.REACT_APP_FIREBASE_STORAGE_BUCKET,
+  messagingSenderId: process.env.REACT_APP_FIREBASE_MESSAGING_SENDER_ID,
+  appId: process.env.REACT_APP_FIREBASE_APP_ID,
 };
+
 
 // Initialize Firebase
 const app = initializeApp(firebaseConfig);
