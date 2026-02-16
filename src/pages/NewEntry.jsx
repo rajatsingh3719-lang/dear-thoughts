@@ -12,6 +12,13 @@ const NewEntry = () => {
 
   const handleSave = async () => {
     if (!entry.trim()) return; // Don't save empty notes
+
+    // make sure the user is actually signed in before hitting firestore
+    if (!auth.currentUser) {
+      alert("You must be logged in to save an entry.");
+      return;
+    }
+
     setIsSaving(true);
 
     try {
@@ -20,18 +27,18 @@ const NewEntry = () => {
 
       // 2. Add the document to Firestore
       await addDoc(entriesRef, {
-        text: entry,
+        content: entry,
         userId: auth.currentUser.uid, // Only save for THIS user
         date: new Date().toLocaleDateString(), // Simple date string
         createdAt: serverTimestamp(), // Precise database time
         mood: "😊" // You can make this dynamic later
       });
 
-      console.log("Document written!");
+      console.log("Document written! entry=", entry);
       navigate('/'); // Go back home
     } catch (error) {
       console.error("Error adding document: ", error);
-      alert("Error saving entry. Check console.");
+      alert("Error saving entry. Check console and make sure Firestore rules allow writes.");
     } finally {
       setIsSaving(false);
     }

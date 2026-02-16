@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import "../styles/App.css";
 
 function Diary() {
@@ -10,14 +10,29 @@ function Diary() {
       alert("Please select a date and write something.");
       return;
     }
-    localStorage.setItem(date, entry);
-    alert("Entry saved successfully!");
+    try {
+      localStorage.setItem(date, entry);
+      console.log(`saved diary entry for ${date}`);
+      alert("Entry saved successfully!");
+      setEntry("");
+      setDate("");
+    } catch (err) {
+      console.error("localStorage write failed", err);
+      alert("Could not save entry – see console for details.");
+    }
   };
 
   const viewEntry = () => {
     const saved = localStorage.getItem(date);
     setEntry(saved || "");
   };
+
+  // automatically pull whatever is stored when the date changes
+  useEffect(() => {
+    if (!date) return;
+    const saved = localStorage.getItem(date);
+    setEntry(saved || "");
+  }, [date]);
 
   const logout = () => {
     localStorage.removeItem("loggedIn");

@@ -1,16 +1,17 @@
 // src/components/Sidebar.jsx
 import React from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
-import { FaBook, FaCalendarAlt, FaPenFancy, FaTimes, FaSignOutAlt } from 'react-icons/fa';
+import { auth } from '../firebase';
+import { FaBook, FaCalendarAlt, FaPenFancy, FaSignOutAlt } from 'react-icons/fa';
 import '../styles/Sidebar.css';
 
 const Sidebar = ({ isOpen, toggleSidebar }) => {
   const navigate = useNavigate();
+  const user = auth.currentUser;
 
-  const handleLogout = () => {
-    // 1. Remove the token
+  const handleLogout = async () => {
+    await auth.signOut(); // Proper Firebase sign out
     localStorage.removeItem('userToken');
-    // 2. Redirect to Login
     navigate('/login');
   };
 
@@ -18,31 +19,40 @@ const Sidebar = ({ isOpen, toggleSidebar }) => {
     <>
       <div className={`sidebar-overlay ${isOpen ? 'active' : ''}`} onClick={toggleSidebar}></div>
       <div className={`sidebar ${isOpen ? 'open' : ''}`}>
-        
-        <div className="sidebar-header">
-          <h2>Dear Thoughts <span>✨</span></h2>
-          <button className="close-btn" onClick={toggleSidebar}><FaTimes /></button>
+        <div className="sidebar-top">
+          <div className="sidebar-header">
+            <h2>Thoughts <span>✨</span></h2>
+          </div>
+
+          <nav className="sidebar-nav">
+            <NavLink to="/" className="nav-item" onClick={toggleSidebar}>
+              <FaBook /> My Entries
+            </NavLink>
+            <NavLink to="/calendar" className="nav-item" onClick={toggleSidebar}>
+              <FaCalendarAlt /> Calendar
+            </NavLink>
+            <NavLink to="/new" className="nav-item action-btn" onClick={toggleSidebar}>
+              <FaPenFancy /> New Entry
+            </NavLink>
+          </nav>
         </div>
 
-        <nav className="sidebar-nav">
-          <NavLink to="/" className="nav-item" onClick={toggleSidebar}>
-            <FaBook /> My Entries
-          </NavLink>
-          <NavLink to="/calendar" className="nav-item" onClick={toggleSidebar}>
-            <FaCalendarAlt /> Calendar
-          </NavLink>
-          <NavLink to="/new" className="nav-item action-btn" onClick={toggleSidebar}>
-            <FaPenFancy /> New Entry
-          </NavLink>
-          
-          {/* LOGOUT BUTTON */}
-          <button onClick={handleLogout} className="nav-item logout-btn">
-             <FaSignOutAlt /> Logout
+        {/* --- USER PROFILE SECTION --- */}
+        <div className="sidebar-footer-profile">
+          <div className="user-profile-card">
+            <img 
+              src={user?.photoURL || 'https://via.placeholder.com/40'} 
+              alt="Profile" 
+              className="user-avatar"
+            />
+            <div className="user-details">
+              <span className="name">{user?.displayName || 'Rajat Singh'}</span>
+              <span className="email">{user?.email || 'Logged in'}</span>
+            </div>
+          </div>
+          <button onClick={handleLogout} className="sidebar-logout-btn" title="Logout">
+            <FaSignOutAlt />
           </button>
-        </nav>
-
-        <div className="sidebar-footer">
-          <p>© 2026 Rajat Singh</p>
         </div>
       </div>
     </>

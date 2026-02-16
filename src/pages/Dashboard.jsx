@@ -1,9 +1,9 @@
 // src/pages/Dashboard.jsx
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { collection, query, where, getDocs, orderBy } from 'firebase/firestore';
+import { collection, query, where, getDocs, orderBy, deleteDoc, doc } from 'firebase/firestore';
 import { db, auth } from '../firebase';
-import { FaFire, FaLightbulb, FaBookOpen } from 'react-icons/fa';
+import { FaBookOpen, FaTrash, FaPlus } from 'react-icons/fa';
 import '../styles/Dashboard.css';
 
 const Dashboard = () => {
@@ -11,130 +11,94 @@ const Dashboard = () => {
   const [entries, setEntries] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  // Fetch entries when the component loads
+  const fetchEntries = async () => {
+    try {
+      const user = auth.currentUser;
+      if (!user) return;
+
+      // Ensure this matches the field 'userId' you save in NewEntry
+      const q = query(
+        collection(db, "entries"),
+        where("userId", "==", user.uid),
+        orderBy("createdAt", "desc")
+      );
+
+      const querySnapshot = await getDocs(q);
+      const entriesList = querySnapshot.docs.map(doc => ({
+        id: doc.id,
+        ...doc.data()
+      }));
+
+      setEntries(entriesList);
+    } catch (error) {
+      console.error("Error fetching entries:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   useEffect(() => {
-    const fetchEntries = async () => {
-      try {
-        const user = auth.currentUser;
-        if (!user) {
-          setLoading(false);
-          return;
-        }
-
-        const q = query(
-          collection(db, 'entries'),
-          where('userId', '==', user.uid),
-          orderBy('createdAt', 'desc')
-        );
-
-        const querySnapshot = await getDocs(q);
-        const entriesList = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-        setEntries(entriesList);
-      } catch (error) {
-        console.error('Error fetching entries:', error);
-      } finally {
-        setLoading(false);
-      }
-    };
-
     fetchEntries();
   }, []);
 
-  const handleReadEntry = (id) => navigate(`/entry/${id}`);
-  const handleNewEntry = () => navigate('/new');
-
-  const total = entries.length;
-  const lastEntry = entries[0];
-
-  const formatDate = (ts) => {
-    if (!ts) return '—';
-    // Support Firestore Timestamp or Date or plain object
-    const d = ts.toDate ? ts.toDate() : (ts instanceof Date ? ts : new Date(ts.seconds ? ts.seconds * 1000 : ts));
-    return d.toLocaleDateString();
+  const handleDelete = async (e, id) => {
+    e.stopPropagation(); // Prevents opening the entry when clicking delete
+    if (window.confirm("Are you sure you want to delete this memory?")) {
+      try {
+        await deleteDoc(doc(db, "entries", id));
+        setEntries(entries.filter(entry => entry.id !== id));
+      } catch (error) {
+        console.error("Error deleting document: ", error);
+      }
+    }
   };
-
-  const avgWords = entries.length
-    ? Math.round(entries.reduce((acc, e) => acc + ((e.content || '').split(/\s+/).filter(Boolean).length), 0) / entries.length)
-    : 0;
 
   return (
     <div className="dashboard-container">
-      <div className="hero-card">
-        <div className="hero-text">
-          <h1>Welcome back</h1>
-          <p>Capture moments, track growth, and re-discover memories.</p>
+      <header className="dash-header">
+        <div className="welcome-text">
+          <h1>Welcome, {auth.currentUser?.displayName?.split(' ')[0] || 'Rajat'}</h1>
+          <p>You have {entries.length} memories saved.</p>
         </div>
-
-        <div className="hero-stats">
-          <div className="stat-pill">
-            <div className="icon-box blue"><FaBookOpen /></div>
-            <div>
-              <h3>{total}</h3>
-              <span>Memories</span>
-            </div>
-          </div>
-
-          <div className="stat-pill">
-            <div className="icon-box orange"><FaFire /></div>
-            <div>
-              <h3>{avgWords}</h3>
-              <span>Avg words</span>
-            </div>
-          </div>
-
-          <div className="stat-pill">
-            <div className="icon-box yellow"><FaLightbulb /></div>
-            <div>
-              <h3>{formatDate(lastEntry?.createdAt)}</h3>
-              <span>Last memory</span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <h2 className="section-title">Recent memories</h2>
+      </header>
 
       {loading ? (
-        <div className="loading">Loading your memories…</div>
+        <div className="loading-state">Fetching your thoughts...</div>
       ) : (
         <div className="entries-grid">
           {entries.length > 0 ? (
             entries.map((entry) => (
-              <div
-                key={entry.id}
-                className="entry-card"
-                onClick={() => handleReadEntry(entry.id)}
+              <div 
+                key={entry.id} 
+                className="entry-card" 
+                onClick={() => navigate(`/entry/${entry.id}`)}
               >
-                <div className="card-header">
-                  <div className="card-title">{entry.title || 'Untitled'}</div>
-                  <div className="card-date">{formatDate(entry.createdAt)}</div>
+                <div className="card-top">
+                  <span className="card-date">{entry.date || 'No Date'}</span>
+                  <button 
+                    className="delete-icon-btn" 
+                    onClick={(e) => handleDelete(e, entry.id)}
+                  >
+                    <FaTrash />
+                  </button>
                 </div>
-
-                <div className="entry-preview">
-                  {(entry.content || '').slice(0, 200)}{(entry.content || '').length > 200 ? '...' : ''}
-                </div>
-
-                <button
-                  className="read-btn"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    handleReadEntry(entry.id);
-                  }}
-                >
-                  Read
-                </button>
+                {/* NOTICE: using entry.content here to match your NewEntry.jsx */}
+                <p className="entry-preview">
+                  {entry.content ? entry.content.substring(0, 100) : "No content available..."}
+                  {entry.content?.length > 100 && "..."}
+                </p>
+                <span className="read-more-link">Read Full Entry →</span>
               </div>
             ))
           ) : (
-            <div className="no-data-message">
-              <p>No memories found yet. Start writing!</p>
-              <button className="read-btn" onClick={handleNewEntry}>Write your first memory</button>
+            <div className="empty-state">
+              <p>Your diary is empty. Start your journey today.</p>
             </div>
           )}
 
-          <div className="entry-card add-new" onClick={handleNewEntry}>
-            <span>+</span>
-            <p>Write a new memory</p>
+          <div className="add-new-card" onClick={() => navigate('/new')}>
+            <FaPlus />
+            <p>New Memory</p>
           </div>
         </div>
       )}

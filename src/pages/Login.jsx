@@ -2,7 +2,8 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { signInWithPopup } from 'firebase/auth'; 
-import { auth, googleProvider } from '../firebase'; // Import from your config
+import { auth, googleProvider } from '../firebase';
+import { FaGoogle, FaArrowRight } from 'react-icons/fa';
 import '../styles/Auth.css';
 
 const Login = () => {
@@ -10,61 +11,73 @@ const Login = () => {
 
   const handleGoogleLogin = async () => {
     try {
-      // This opens the Google Login Pop-up
       const result = await signInWithPopup(auth, googleProvider);
-      const user = result.user;
-      
-      console.log("Logged in as:", user.displayName);
-      
-      // Save the token so the app knows you are logged in
-      localStorage.setItem('userToken', user.accessToken);
-      
-      navigate('/'); // Go to Dashboard
+      localStorage.setItem('userToken', result.user.accessToken);
+      navigate('/');
     } catch (error) {
-      console.error("Login Failed:", error.message);
       alert("Login failed: " + error.message);
     }
   };
 
   return (
-    <div className="auth-container">
-      <div className="auth-card">
-        <div className="auth-header">
-          <div className="brand-logo">
-            <span style={{fontSize: '2rem'}}>🐵</span>
-            <h1>Dear Thoughts</h1>
+    <div className="login-page">
+      {/* Left Side: Visual/Marketing */}
+      <div className="login-visual">
+        <div className="visual-content">
+          <h1>Capture every <br/><span>fleeting thought.</span></h1>
+          <p>Join thousands of users who trust Dear Thoughts for their daily reflection.</p>
+          <div className="visual-quote">
+            <p>"The unexamined life is not worth living."</p>
+            <span>— Socrates</span>
           </div>
-          <h2>Welcome Back!</h2>
-          <p>Sign in to access your memories.</p>
         </div>
+      </div>
 
-        {/* --- THE GOOGLE BUTTON --- */}
-        <button 
-          onClick={handleGoogleLogin} 
-          className="auth-btn" 
-          style={{ 
-            backgroundColor: 'white', 
-            color: '#333',
-            border: '1px solid #ccc',
-            marginTop: '20px',
-            display: 'flex', 
-            justifyContent: 'center', 
-            alignItems: 'center', 
-            gap: '10px',
-            cursor: 'pointer'
-          }}
-        >
-          <img 
-            src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" 
-            alt="Google" 
-            style={{ width: '20px', height: '20px' }} 
-          />
-          Sign in with Google
-        </button>
+      {/* Right Side: Login Form */}
+      <div className="login-container">
+        <div className="login-box">
+          <div className="login-header">
+            <div className="brand">
+              <span className="logo-emoji">🐵</span>
+              <span className="logo-text">Dear Thoughts</span>
+            </div>
+            <h2>Welcome back</h2>
+            <p>Please enter your details to sign in.</p>
+          </div>
 
-        <p style={{marginTop:'20px', fontSize:'0.8rem', color: '#666'}}>
-          (Password login is disabled for this demo)
-        </p>
+          <button className="google-btn" onClick={handleGoogleLogin}>
+            <FaGoogle className="g-icon" />
+            Continue with Google
+          </button>
+
+          <div className="divider">
+            <span>OR</span>
+          </div>
+
+          <form className="login-form" onSubmit={(e) => e.preventDefault()}>
+            <div className="input-group">
+              <label>Email address</label>
+              <input type="email" placeholder="Enter your email" disabled />
+            </div>
+            <div className="input-group">
+              <label>Password</label>
+              <input type="password" placeholder="••••••••" disabled />
+            </div>
+            <div className="form-options">
+              <label className="remember">
+                <input type="checkbox" /> Remember for 30 days
+              </label>
+              <a href="#forgot" className="forgot-link">Forgot password?</a>
+            </div>
+            <button type="submit" className="submit-btn" disabled>
+              Sign in <FaArrowRight />
+            </button>
+          </form>
+
+          <p className="signup-prompt">
+            Don't have an account? <a href="/signup">Sign up for free</a>
+          </p>
+        </div>
       </div>
     </div>
   );
